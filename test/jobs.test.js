@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JobStore} from '../jobs.js';
+import {app} from '../server.js';
+const application={name:'Demo Applicant',email:'demo@example.test',cover:'Demonstration'};
+test('filters by job title, city and type',()=>{const s=new JobStore(':memory:');try{assert.equal(s.search({location:'Dubai'}).length,2);assert.equal(s.search({q:'React',type:'Full-time'})[0].id,3);assert.equal(s.search({q:'%'}).length,0)}finally{s.close()}});
+test('prevents duplicate applications and closed vacancy applications',()=>{const s=new JobStore(':memory:');try{s.apply(1,application);assert.throws(()=>s.apply(1,{...application,email:'DEMO@example.test'}),/Already/);s.closeVacancy(1);assert.throws(()=>s.apply(1,{...application,email:'other@example.test'}),/not available/)}finally{s.close()}});
+test('new vacancy searchable',()=>{const s=new JobStore(':memory:');try{const {id}=s.create({title:'Web Architect',company:'Demo',location:'Dubai',type:'Contract',description:'Design APIs'});assert.equal(s.search({q:'Architect'})[0].id,id)}finally{s.close()}});
+test('employer API key required and application API works',async()=>{const s=new JobStore(':memory:'),key='test-key-1234567890',server=app(s,key);await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+server.address().port;assert.equal((await fetch(url+'/api/admin/jobs/1/applications')).status,401);const res=await fetch(url+'/api/jobs/1/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(application)});assert.equal(res.status,201);const list=await fetch(url+'/api/admin/jobs/1/applications',{headers:{Authorization:'Bearer '+key}});assert.equal((await list.json()).length,1)}finally{await new Promise(r=>server.close(r));s.close()}});
