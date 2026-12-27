@@ -14,3 +14,15 @@ On PowerShell use `$env:EMPLOYER_KEY = 'replace-with-your-local-key'` before `np
 API: GET /api/jobs (q, location, type, page), POST /api/jobs/{id}/apply (name,email,cover), POST /api/admin/jobs (title,company,location,type,description), GET /api/admin/jobs/{id}/applications, POST /api/admin/jobs/{id}/close. Admin requests use a bearer key. Four automated tests cover filtering, duplicate prevention, creation and API access controls.
 
 AI-assisted portfolio demo. Not a production recruiting system; no user identity, email delivery, resume uploads, employer-specific ownership, applicant tracking workflow or privacy-compliance guarantees.
+
+## Continuous integration
+
+[![CI](https://github.com/may786/fullstack-job-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/may786/fullstack-job-portal/actions/workflows/ci.yml)
+
+The GitHub Actions workflow is configured for pushes, pull requests and manual runs. To reproduce the automated verification locally after satisfying the setup prerequisites:
+
+```sh
+npm test
+```
+
+A configured workflow is not evidence that a run succeeded; check the Actions tab for the latest result. This repository is a portfolio demonstration, not a production deployment.
